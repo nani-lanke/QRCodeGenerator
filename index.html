@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="color-scheme" content="light" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>QR Profile Generator</title>
+  <meta name="description" content="Create a temporary QR code containing your personal information. Everything happens locally in your browser." />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to main content</a>
+
+  <!-- ============================ GENERATOR VIEW ============================ -->
+  <div id="generator-view" class="view">
+    <header class="hero">
+      <div class="hero__inner">
+        <div class="brand">
+          <span class="brand__mark" aria-hidden="true">QR</span>
+        </div>
+        <h1 class="hero__title">QR Profile Generator</h1>
+        <p class="hero__subtitle">
+          Create a temporary QR code containing your personal information for easy sharing.
+        </p>
+
+        <div class="privacy-banner" role="note" aria-label="Privacy notice">
+          <span class="privacy-banner__icon" aria-hidden="true">&#128274;</span>
+          <ul class="privacy-banner__list">
+            <li>Your data never leaves your device.</li>
+            <li>No information is stored.</li>
+            <li>QR code is generated locally in your browser.</li>
+          </ul>
+        </div>
+      </div>
+    </header>
+
+    <main id="main" class="container">
+      <!-- How it works -->
+      <section class="card how" aria-labelledby="sec-how">
+        <h2 class="card__title" id="sec-how">How it works</h2>
+        <ol class="how__steps">
+          <li><span class="how__num">1</span> Fill in any of the details you want to share — every field is optional.</li>
+          <li><span class="how__num">2</span> Press <strong>Generate QR Code</strong>. Your details are turned into a QR code right here in your browser.</li>
+          <li><span class="how__num">3</span> Anyone who scans it with a phone camera sees your info instantly — no app or website needed.</li>
+          <li><span class="how__num">4</span> Download the QR as an image to print or share it however you like.</li>
+        </ol>
+        <p class="how__note">
+          <span aria-hidden="true">&#128274;</span>
+          Your information is never uploaded or saved. It lives only inside the QR code you create, and the form is cleared right after.
+        </p>
+      </section>
+
+      <form id="profile-form" novalidate>
+        <!-- All details -->
+        <section class="card" aria-labelledby="sec-details">
+          <h2 class="card__title" id="sec-details">Your Details</h2>
+          <div class="grid">
+            <div class="field">
+              <label for="fullName">Full Name</label>
+              <input id="fullName" name="fullName" type="text" autocomplete="name" />
+            </div>
+            <div class="field">
+              <label for="nickname">Nickname</label>
+              <input id="nickname" name="nickname" type="text" autocomplete="nickname" />
+            </div>
+            <div class="field">
+              <label for="mobile">Mobile Number</label>
+              <input id="mobile" name="mobile" type="tel" inputmode="tel" autocomplete="tel" placeholder="+1 555 123 4567" />
+            </div>
+            <div class="field">
+              <label for="email">Email Address</label>
+              <input id="email" name="email" type="email" inputmode="email" autocomplete="email" placeholder="you@example.com" />
+              <p class="field__error" data-error-for="email" hidden>Please enter a valid email address.</p>
+            </div>
+            <div class="field">
+              <label for="instagram">Instagram</label>
+              <input id="instagram" name="instagram" type="text" autocomplete="off" placeholder="@username or profile link" />
+            </div>
+            <div class="field">
+              <label for="facebook">Facebook</label>
+              <input id="facebook" name="facebook" type="text" autocomplete="off" placeholder="username or profile link" />
+            </div>
+          </div>
+        </section>
+
+        <!-- Generate -->
+        <section class="generate-section">
+          <p id="form-status" class="form-status" role="alert" aria-live="assertive" hidden></p>
+          <button type="submit" id="generate-btn" class="btn btn--primary btn--xl">
+            Generate QR Code
+          </button>
+          <button type="button" id="clear-btn" class="btn btn--ghost">Clear form</button>
+        </section>
+      </form>
+
+      <!-- QR Display -->
+      <section id="qr-result" class="card qr-result" aria-live="polite" hidden>
+        <h2 class="card__title">Your QR Code</h2>
+        <div class="qr-result__canvas-wrap">
+          <canvas id="qr-canvas" aria-label="Generated QR code"></canvas>
+        </div>
+
+        <p id="qr-timestamp" class="qr-result__timestamp"></p>
+
+        <p class="qr-result__warning" role="note">
+          <span aria-hidden="true">&#9888;&#65039;</span>
+          Anyone who scans this QR code can view the information you entered.
+        </p>
+
+        <div class="qr-result__actions">
+          <a id="download-qr" class="btn btn--secondary" download="qr-profile.png">Download PNG</a>
+          <button type="button" id="preview-toggle" class="btn btn--ghost" aria-expanded="true" aria-controls="qr-preview">
+            Hide encoded preview
+          </button>
+        </div>
+
+        <div id="qr-preview" class="qr-preview">
+          <h3 class="qr-preview__title">Preview of encoded information</h3>
+          <div id="qr-preview-body" class="qr-preview__body"></div>
+        </div>
+
+        <p class="qr-result__cleared">Your form has been cleared. This data lives only in this QR code now.</p>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <div class="footer__inner">
+        <h2 class="footer__title">Privacy Statement</h2>
+        <p>
+          All information remains on your device. This website does not collect, store,
+          transmit, or track any personal information.
+        </p>
+        <p class="footer__fine">
+          No backend &middot; No database &middot; No cookies &middot; No analytics &middot; Works offline after loading.
+        </p>
+      </div>
+    </footer>
+  </div>
+
+  <!-- ============================ SCANNER / VIEWER VIEW ============================ -->
+  <div id="viewer-view" class="view" hidden>
+    <header class="viewer-hero">
+      <div class="brand brand--center">
+        <span class="brand__mark" aria-hidden="true">QR</span>
+      </div>
+      <h1 id="viewer-name" class="viewer-hero__name">Shared Profile</h1>
+      <p id="viewer-sub" class="viewer-hero__sub"></p>
+    </header>
+    <main class="container container--narrow">
+      <div id="viewer-cards"></div>
+      <p id="viewer-error" class="viewer-error" hidden>
+        This QR link does not contain readable profile information.
+      </p>
+      <div class="viewer-foot">
+        <a href="./" class="btn btn--ghost">Create your own QR profile</a>
+        <p class="viewer-foot__note">This page was rendered entirely in your browser. Nothing was uploaded.</p>
+      </div>
+    </main>
+  </div>
+
+  <script src="qrcode.min.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
